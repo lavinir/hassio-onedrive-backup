@@ -1,15 +1,20 @@
 ﻿using hassio_onedrive_backup;
-using Microsoft.Extensions.Primitives;
+using System.Net;
 
 namespace onedrive_backup.Middleware
 {
+	/// <summary>
+	/// Only allows requests coming from the Home Assistant Ingress proxy. The add-on has no authentication of its own
+	/// and relies on Ingress (Home Assistant login) for access control, so any other source must be rejected.
+	/// </summary>
 	public class IncomingHassFirewallMiddleware
 	{
+		public const string AllowedIP = "172.30.32.2";
+
 		private readonly RequestDelegate _next;
 		private readonly IHostEnvironment _env;
 		private readonly ConsoleLogger _logger;
-		private const string _allowedIP = "172.30.32.2";
-		
+
 		public IncomingHassFirewallMiddleware(RequestDelegate next, IHostEnvironment env, ConsoleLogger logger)
 		{
 			_next = next;
@@ -19,15 +24,25 @@ namespace onedrive_backup.Middleware
 
 		public async Task InvokeAsync(HttpContext context)
 		{
-			var ip = context.Connection.RemoteIpAddress.MapToIPv4();
-			if (_env.IsDevelopment() ==false && ip.ToString().Equals(_allowedIP, StringComparison.OrdinalIgnoreCase) == false)
+			if (_env.IsDevelopment() == false && IsAllowedSource(context.Connection.RemoteIpAddress) == false)
 			{
-				_logger.LogError($"Blocking request from unauthorized source IP : {ip.ToString()}");
+				_logger.LogError($"Blocked request from unauthorized source IP : {context.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "unknown"}");
+				context.Response.StatusCode = StatusCodes.Status403Forbidden;
+				await context.Response.WriteAsync("Forbidden");
+				return;
 			}
 
-			// await context.Response.WriteAsync($"Request origin ({ip}) blocked.");
 			await _next(context);
 		}
 
+		public static bool IsAllowedSource(IPAddress? remoteIp)
+		{
+			if (remoteIp == null)
+			{
+				return false;
+			}
+
+			return remoteIp.MapToIPv4().ToString().Equals(AllowedIP, StringComparison.OrdinalIgnoreCase);
+		}
 	}
 }
