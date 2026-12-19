@@ -1,3 +1,7 @@
+## v2.3.11 [December 19th 2026] (Preview Channel)
+### 🔒 Security
+* Fix an issue where requests not coming from Home Assistant ingress were only logged as blocked but not actually blocked. Now such requests are rejected with a 403. 
+
 ## v2.3.10 [March 31th 2026]
 ### Dependency Updates
 * Upgraded from .Net 7 (End of support) to .Net 10
