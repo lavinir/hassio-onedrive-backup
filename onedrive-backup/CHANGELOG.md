@@ -1,3 +1,7 @@
+## v2.3.11 [December 19th 2026] (Preview Channel)
+### 🔒 Security
+* The add-on web UI now rejects (HTTP 403) any request that does not come through Home Assistant Ingress. Previously such requests were only logged as "Blocking request from unauthorized source IP" but were still served, exposing the UI, settings (including the backup password) and the OneDrive sign-in code to other containers on the Home Assistant internal network. Access through the Home Assistant sidebar / Ingress is unaffected. ([#322](https://github.com/lavinir/hassio-onedrive-backup/issues/322))
+
 ## v2.3.10 [March 31th 2026]
 ### Dependency Updates
 * Upgraded from .Net 7 (End of support) to .Net 10
