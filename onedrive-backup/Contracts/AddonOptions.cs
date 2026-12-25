@@ -9,7 +9,7 @@ namespace hassio_onedrive_backup.Contracts
 {
     public class AddonOptions : IEqualityComparer<AddonOptions>
     {
-        public const string AddonVersion = "2.3.10";
+        public const string AddonVersion = "2.3.11";
 
         public event Action OnOptionsChanged;
 
